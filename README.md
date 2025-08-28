@@ -13,19 +13,25 @@ This project is an extractive text summarization API built with FastAPI. It leve
 
 ### Run with Docker (recommended)
 
-`docker build -t ai-summarizer:1 .`
-`docker run --rm -p 5001:5001 ai-summarizer:1`
+```bash
+docker build -t ai-summarizer:1 .
+docker run --rm -p 5001:5001 ai-summarizer:1
+```
 
 ### Run locally
 
-`python -m venv .venv`
+```bash
+python -m venv .venv`
 `.\.venv\Scripts\Activate.ps1`
 `pip install -r requirements.txt`
-`uvicorn app.main:app --reload --port 5001`
+`uvicorn app.main:app --reload --port 5001
+```
 
 ### Test
 
-`curl -X POST http://localhost:5001/summarize -H 'Content-Type: application/json' -d '{"document":"FastAPI is a modern web framework...", "sentences":3, "algorithm":"lexrank", "language":"english"}'`
+```bash
+curl -X POST http://localhost:5001/summarize -H 'Content-Type: application/json' -d '{"document":"FastAPI is a modern web framework...", "sentences":3, "algorithm":"lexrank", "language":"english"}'
+```
 
 ## API Endpoints
 
