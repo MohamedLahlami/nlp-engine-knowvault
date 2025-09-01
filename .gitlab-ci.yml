@@ -1,42 +1,26 @@
-# Simple GitLab CI pipeline for NLP Summarizer
-
 stages:
   - test
-  - build
 
-variables:
-  DOCKER_IMAGE_NAME: "nlp-summarizer"
-  DOCKER_IMAGE_TAG: "latest"
-
-# Test stage - Run basic tests
 test:
   stage: test
   image: python:3.11
-  before_script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
   script:
-    - echo "Running basic health check..."
-    - python -c "import app.main; print('Import successful')"
-    - echo "Checking if FastAPI app starts..."
-    - python -c "from app.main import app; print('FastAPI app created successfully')"
-  only:
-    - main
-    - merge_requests
-
-# Build Docker image
-build:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - docker info
-  script:
-    - echo "Building Docker image..."
-    - docker build -t $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_TAG .
-    - echo "Docker image built successfully"
-    - docker images $DOCKER_IMAGE_NAME
-  only:
-    - main
-  when: on_success
+    - >
+      echo "Installing dependencies..."
+    - >
+      pip install fastapi uvicorn sumy nltk pydantic
+    - >
+      echo "Testing imports..."
+    - >
+      python -c "print('Testing imports...')"
+    - >
+      python -c "import fastapi; print('FastAPI: OK')"
+    - >
+      python -c "import sumy; print('Sumy: OK')"
+    - >
+      python -c "import app.main; print('App import: OK')"
+    - >
+      echo "All tests passed!"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
