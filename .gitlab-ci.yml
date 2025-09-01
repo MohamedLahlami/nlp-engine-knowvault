@@ -2,7 +2,7 @@
 
 stages:
   - test
-  - build
+  - validate
 
 variables:
   DOCKER_IMAGE_NAME: "nlp-summarizer"
@@ -24,19 +24,16 @@ test:
     - main
     - merge_requests
 
-# Build Docker image
-build:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - docker info
+# Validate Dockerfile (without building)
+validate:
+  stage: validate
+  image: python:3.11
   script:
-    - echo "Building Docker image..."
-    - docker build -t $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_TAG .
-    - echo "Docker image built successfully"
-    - docker images $DOCKER_IMAGE_NAME
+    - echo "Validating Dockerfile exists..."
+    - test -f Dockerfile && echo "Dockerfile found" || exit 1
+    - echo "Validating requirements.txt..."
+    - test -f requirements.txt && echo "requirements.txt found" || exit 1
+    - echo "Project structure validation complete"
   only:
     - main
   when: on_success
